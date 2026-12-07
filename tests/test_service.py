@@ -50,8 +50,8 @@ def test_free_slots_friday_regression(service):
     # Regression for #31: Friday used to return no free slots at all.
     slots = service.free_slots("R101", date.fromisoformat(FRIDAY), 60)
     assert slots[0][0].strftime("%H:%M") == "08:00"
-    assert slots[-1][1].strftime("%H:%M") == "22:00"
-    assert len(slots) == 27
+    assert slots[-1][1].strftime("%H:%M") == "14:00"
+    assert len(slots) == 11
 
 
 def test_free_slots_skip_taken_time(service):
@@ -95,3 +95,10 @@ def test_cli_book_and_list(tmp_path, rooms, capsys):
     assert code == 0
     cli.main(["--data", data, "list", "--room", "R101", "--day", SUNDAY])
     assert "10:00-11:00" in capsys.readouterr().out
+
+
+def test_friday_after_14_is_rejected_by_service(service):
+    # R1 / issue 002: the service refuses a Friday booking after 14:00
+    with pytest.raises(BookingError) as err:
+        service.create_booking("R101", "s1", at(FRIDAY, "15:00"), at(FRIDAY, "16:00"))
+    assert "OUTSIDE_HOURS" in err.value.codes

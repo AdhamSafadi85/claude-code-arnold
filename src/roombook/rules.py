@@ -19,13 +19,16 @@ OVERLAP = "OVERLAP"
 DAILY_LIMIT_REACHED = "DAILY_LIMIT"
 OVER_CAPACITY = "OVER_CAPACITY"
 
-SATURDAY = 5  # date.weekday(): Monday=0 ... Sunday=6
+FRIDAY = 4  # date.weekday(): Monday=0 ... Sunday=6
+SATURDAY = 5
 
 
 def opening_hours(day: date) -> tuple[time, time] | None:
     """Return (open, close) for a day, or None when the library is closed (R1)."""
     if day.weekday() == SATURDAY:
         return None
+    if day.weekday() == FRIDAY:
+        return (time(8, 0), time(14, 0))
     return (time(8, 0), time(22, 0))
 
 
