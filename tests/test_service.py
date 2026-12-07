@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from conftest import SATURDAY, SUNDAY, at, booking
+from conftest import FRIDAY, SATURDAY, SUNDAY, at, booking
 from roombook import cli
 from roombook.service import BookingError, UnknownRoom
 from roombook.store import JsonStore
@@ -41,6 +41,14 @@ def test_list_is_sorted(service):
 
 def test_free_slots_on_empty_day(service):
     slots = service.free_slots("R101", date.fromisoformat(SUNDAY), 60)
+    assert slots[0][0].strftime("%H:%M") == "08:00"
+    assert slots[-1][1].strftime("%H:%M") == "22:00"
+    assert len(slots) == 27
+
+
+def test_free_slots_friday_regression(service):
+    # Regression for #31: Friday used to return no free slots at all.
+    slots = service.free_slots("R101", date.fromisoformat(FRIDAY), 60)
     assert slots[0][0].strftime("%H:%M") == "08:00"
     assert slots[-1][1].strftime("%H:%M") == "22:00"
     assert len(slots) == 27
